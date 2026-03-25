@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ game.name }} — GameLog{% endblock %}
+
+{% block content %}
+<div class="game-detail">
+
+    <div class="game-detail-hero"
+        {% if game.background_image %}
+            style="background-image: url('{{ game.background_image }}');"
+        {% endif %}
+    >
+        <div class="game-detail-hero-overlay">
+            <div class="game-detail-hero-content">
+                {% if game.background_image %}
+                    <img
+                        src="{{ game.background_image }}"
+                        alt="{{ game.name }}"
+                        class="game-detail-cover"
+                    >
+                {% endif %}
+                <div class="game-detail-info">
+                    <h1 class="game-detail-title">{{ game.name }}</h1>
+                    <div class="game-detail-meta">
+                        {% if game.released %}
+                            <span>📅 {{ game.released }}</span>
+                        {% endif %}
+                        {% if game.rating %}
+                            <span>⭐ {{ game.rating }}/5</span>
+                        {% endif %}
+                        {% if game.playtime %}
+                            <span>🕒 {{ game.playtime }} hrs avg</span>
+                        {% endif %}
+                    </div>
+
+                    {% if game.genres %}
+                        <div class="game-detail-genres">
+                            {% for genre in game.genres %}
+                                <span class="genre-tag">{{ genre.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if game.platforms %}
+                        <div class="game-detail-platforms">
+                            {% for p in game.platforms %}
+                                <span class="platform-tag">{{ p.platform.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="game-detail-actions">
+                        {% if user.is_authenticated %}
+                            {% if user_game %}
+                                <span class="current-status status-badge status-{{ user_game.status }}">
+                                    {{ user_game.get_status_display }}
+                                </span>
+                                <form method="POST" action="{% url 'update_status' game.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <select name="status" class="status-select" onchange="this.form.submit()">
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}" {% if user_game.status == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                                <form method="POST" action="{% url 'remove_from_list' game.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-remove">Remove</button>
+                                </form>
+                            {% else %}
+                                <form method="POST" action="{% url 'add_to_list' game.id %}">
+                                    {% csrf_token %}
+                                    <div class="add-to-list">
+                                        <select name="status" class="status-select">
+                                            {% for value, label in status_choices %}
+                                                <option value="{{ value }}">{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn-add">Add to List</button>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}?next=/games/{{ game.id }}/" class="btn-add">
+                                Log in to Add to List
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-detail-body">
+        {% if game.description_raw %}
+            <div class="game-detail-description">
+                <h2>About</h2>
+                <p>{{ game.description_raw|truncatewords:100 }}</p>
+            </div>
+        {% endif %}
+
+        {% if game.short_screenshots %}
+            <div class="game-screenshots">
+                <h2>Screenshots</h2>
+                <div class="screenshots-grid">
+                    {% for screenshot in game.short_screenshots|slice:":6" %}
+                        <img src="{{ screenshot.image }}" alt="Screenshot" loading="lazy">
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

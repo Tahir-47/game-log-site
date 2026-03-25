@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user.username }} — GameLog{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}">
+            {% else %}
+                <div class="avatar-placeholder">{{ user.username|first|upper }}</div>
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <h1 class="profile-username">{{ user.username }}</h1>
+            <p class="profile-email">{{ user.email }}</p>
+            {% if user.profile.bio %}
+                <p class="profile-bio">{{ user.profile.bio }}</p>
+            {% endif %}
+            <p class="profile-joined">Joined {{ user.date_joined|date:"F Y" }}</p>
+        </div>
+    </div>
+
+    <div class="profile-filters">
+        <a href="?status=all" class="filter-btn {% if status_filter == 'all' %}active{% endif %}">
+            All <span class="filter-count">{{ counts.all }}</span>
+        </a>
+        <a href="?status=playing" class="filter-btn {% if status_filter == 'playing' %}active{% endif %}">
+            Playing <span class="filter-count">{{ counts.playing }}</span>
+        </a>
+        <a href="?status=completed" class="filter-btn {% if status_filter == 'completed' %}active{% endif %}">
+            Completed <span class="filter-count">{{ counts.completed }}</span>
+        </a>
+        <a href="?status=wishlist" class="filter-btn {% if status_filter == 'wishlist' %}active{% endif %}">
+            Wishlist <span class="filter-count">{{ counts.wishlist }}</span>
+        </a>
+    </div>
+
+    <div class="game-grid">
+        {% for entry in game_list %}
+            <div class="game-card">
+                <a href="/games/{{ entry.rawg_id }}/">
+                    {% if entry.cover_image %}
+                        <img class="game-card-image" src="{{ entry.cover_image }}" alt="{{ entry.game_title }}" loading="lazy">
+                    {% else %}
+                        <div class="no-image">No Image</div>
+                    {% endif %}
+                    <div class="game-card-info">
+                        <div class="game-card-title">{{ entry.game_title }}</div>
+                        <div class="game-card-meta">
+                            <span class="status-badge status-{{ entry.status }}">{{ entry.get_status_display }}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="empty-list">
+                <p>No games here yet. <a href="/">Browse games</a> to add some.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

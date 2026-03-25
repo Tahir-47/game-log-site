@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}GameLog — Browse Games{% endblock %}
+
+{% block content %}
+<div class="homepage">
+
+    <!-- FILTERS -->
+    <form method="GET" action="/" class="filters">
+        <input
+            type="text"
+            name="search"
+            placeholder="Search games..."
+            value="{{ search }}"
+        >
+        <select name="genre">
+            <option value="">All Genres</option>
+            {% for genre in genres %}
+                <option value="{{ genre.slug }}"
+                    {% if genre.slug == selected_genre %}selected{% endif %}>
+                    {{ genre.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <select name="ordering">
+            <option value="-rating" {% if ordering == '-rating' %}selected{% endif %}>Top Rated</option>
+            <option value="-released" {% if ordering == '-released' %}selected{% endif %}>Latest</option>
+            <option value="name" {% if ordering == 'name' %}selected{% endif %}>A-Z</option>
+        </select>
+        <button type="submit">Apply</button>
+    </form>
+
+    <!-- GAME GRID -->
+    <div class="game-grid">
+        {% for game in games %}
+            <div class="game-card">
+                <a href="/games/{{ game.id }}/">
+                    {% if game.background_image %}
+                        <img
+                            class="game-card-image"
+                            src="{{ game.background_image }}"
+                            alt="{{ game.name }}"
+                            loading="lazy"
+                        >
+                    {% else %}
+                        <div class="no-image">No Image</div>
+                    {% endif %}
+                    <div class="game-card-info">
+                        <div class="game-card-title">{{ game.name }}</div>
+                        {% if game.released %}
+                            <div class="game-card-meta">{{ game.released|slice:":4" }}</div>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <p>No games found.</p>
+        {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+        {% if current_page > 1 %}
+            <a href="?page={{ current_page|add:'-1' }}&search={{ search }}&genre={{ selected_genre }}&ordering={{ ordering }}">Previous</a>
+        {% endif %}
+        <span>Page {{ current_page }} of {{ total_pages }}</span>
+        {% if current_page < total_pages %}
+            <a href="?page={{ current_page|add:'1' }}&search={{ search }}&genre={{ selected_genre }}&ordering={{ ordering }}">Next</a>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
