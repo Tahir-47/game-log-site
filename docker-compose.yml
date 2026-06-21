@@ -19,7 +19,7 @@ services:
     expose:
       - 8000
     env_file:
-      - ./src/.env
+      - .env
     depends_on:
       - db
 
