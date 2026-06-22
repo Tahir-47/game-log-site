@@ -108,7 +108,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 
-CSRF_TRUSTED_ORIGINS = ['http://' + config('ALLOWED_HOSTS', default='localhost')]
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='http://localhost').split(',')
 
 
 # Internationalization
